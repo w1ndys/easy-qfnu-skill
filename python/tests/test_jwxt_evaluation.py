@@ -118,6 +118,87 @@ class JWXTEvaluationParseTest(unittest.TestCase):
         self.assertEqual(detail["options"]["ind1"][0]["score"], 10.0)
         self.assertEqual(detail["options"]["ind2"][0]["score"], 5.0)
 
+    def test_parse_evaluation_detail_reads_option_label_and_score(self):
+        raw = """
+<form id="Form1"><table><tr>
+  <td>师德师风</td>
+  <td name="zbtd">
+    <input type="hidden" name="pj06xh" value="ind1">
+    <input type="radio" name="pj0601id_ind1" value="a1"> 优秀(10)
+    <input type="hidden" name="pj0601fz_ind1_a1" value="10">
+    <input type="radio" name="pj0601id_ind1" value="a2"> 良好(8)
+    <input type="hidden" name="pj0601fz_ind1_a2" value="8">
+  </td>
+</tr><tr>
+  <td>专业素养</td>
+  <td name="zbtd">
+    <input type="hidden" name="pj06xh" value="ind2">
+    <input type="radio" name="pj0601id_ind2" value="b1"> 优秀(20.1)
+    <input type="hidden" name="pj0601fz_ind2_b1" value="20.1">
+    <input type="radio" name="pj0601id_ind2" value="b2"> 良好(16.08)
+    <input type="hidden" name="pj0601fz_ind2_b2" value="16.08">
+  </td>
+</tr></table></form>
+"""
+        detail = parse_evaluation_detail(raw, {"href": "http://zhjw.qfnu.edu.cn/jsxsd/xspj/xspj_edit.do"})
+        first = detail["options"]["ind1"]
+        second = detail["options"]["ind2"]
+        self.assertEqual([(item["label"], item["score"]) for item in first], [("优秀", 10.0), ("良好", 8.0)])
+        self.assertEqual([(item["label"], item["score"]) for item in second], [("优秀", 20.1), ("良好", 16.08)])
+        self.assertEqual(first[0]["choice_key"], second[0]["choice_key"])
+
+    def test_evaluation_preset_avoids_same_option_for_every_indicator(self):
+        detail = {
+            "ids": ["ind1", "ind2"],
+            "options": {
+                "ind1": [
+                    {"option_id": "a1", "label": "优秀", "score": 10.0},
+                    {"option_id": "a2", "label": "良好", "score": 8.0},
+                ],
+                "ind2": [
+                    {"option_id": "b1", "label": "优秀", "score": 10.0},
+                    {"option_id": "b2", "label": "良好", "score": 8.0},
+                ],
+            },
+        }
+        selections, total = evaluation_preset(detail, 100)
+        labels = {
+            next(option["label"] for option in detail["options"][indicator_id] if option["option_id"] == selected)
+            for indicator_id, selected in selections.items()
+        }
+        self.assertEqual(total, 18.0)
+        self.assertEqual(labels, {"优秀", "良好"})
+
+    def test_evaluation_preset_keeps_mixed_alternative_with_same_total(self):
+        detail = {
+            "ids": ["i1", "i2", "i3", "i4"],
+            "options": {
+                "i1": [
+                    {"option_id": "a1", "label": "优秀", "score": 10.0},
+                    {"option_id": "b1", "label": "良好", "score": 8.0},
+                ],
+                "i2": [
+                    {"option_id": "a2", "label": "优秀", "score": 10.0},
+                    {"option_id": "b2", "label": "良好", "score": 8.0},
+                ],
+                "i3": [
+                    {"option_id": "a3", "label": "优秀", "score": 8.0},
+                    {"option_id": "b3", "label": "良好", "score": 10.0},
+                ],
+                "i4": [
+                    {"option_id": "a4", "label": "优秀", "score": 8.0},
+                    {"option_id": "b4", "label": "良好", "score": 10.0},
+                ],
+            },
+        }
+        selections, total = evaluation_preset(detail, 36)
+        labels = {
+            next(option["label"] for option in detail["options"][indicator_id] if option["option_id"] == selected)
+            for indicator_id, selected in selections.items()
+        }
+        self.assertEqual(total, 36.0)
+        self.assertEqual(labels, {"优秀", "良好"})
+
     def test_evaluation_preset_rejects_invalid_option_score(self):
         detail = {
             "ids": ["indicator"],

@@ -1,132 +1,99 @@
-# easy-qfnu-skill (曲奇skill)
+# easy-qfnu-skill（曲奇 Skill）
 
-- 仓库与来源：https://github.com/w1ndys/easy-qfnu-skill（public）。本 skill 的源码、版本 Tag 与公开 Release 都以此仓库为准；使用前先看该仓库的最新 Release/Tag。
-- 本地版本：本目录的 `VERSION` 文件。
+面向 AI Agent 的曲阜师范大学校园查询 Skill，同时提供一个只依赖 Python 标准库的命令行工具。
 
-曲阜师范大学skill（qfnu skill）：面向 AI agents 的曲阜师范大学教务查询 skill 工具。本 skill 服务于曲阜师范大学师生。创作者是 22 级某师哥。这是个人兴趣爱好开发的工具，与学校官网无关。
+本项目由个人兴趣开发，与学校官网无关。除“经用户明确确认后提交评教”外，所有功能均为只读查询。
 
-A QFNU campus-system skill for AI agents. It is under rapid development, so features, commands, and supported scopes may change frequently. Student-evaluation submission is supported only after an explicit confirmation gate; feedback and recommendation submission are currently offline.
+## 支持能力
 
-The skill instructions are written primarily in English, but every user-facing conversation produced while the skill is active must be in Chinese. Commands, URLs, JSON fields, and source-system text remain unchanged where translation would reduce correctness.
+- 教务处通知与公告
+- 新生入学考试题库搜索
+- 预选课缓存查询、选课期间实时目录查询
+- 公开课程与教师推荐查询
+- 图书馆座位实时状态查询
+- 强智教务登录、个人状态与课程成绩、课表、考试安排、培养方案查询
+- 课表导出为日历文件
+- 评教预览，以及在用户明确确认后提交评教
 
-Current coverage:
+本工具不支持选课、预选课、占座、签到或签退，也不会提交反馈和课程推荐。
 
-- Public notices from the [QFNU Academic Affairs Office](https://jwc.qfnu.edu.cn/)
-- Login, session, and profile for the [Qiangzhi teaching system](http://zhjw.qfnu.edu.cn/) (`jsxsd`)
-- Read-only course-grade queries from the Qiangzhi teaching system
-- Read-only semester-schedule queries from the Qiangzhi teaching system
-- Read-only exam-arrangement queries (`考试安排查询`) from the Qiangzhi teaching system
-- Read-only training-program and completion queries (`培养方案及完成情况`) from the Qiangzhi teaching system
-- Student-evaluation preview and explicitly confirmed submission through the Qiangzhi teaching system
-- Freshman entrance-exam question-bank search through the public [freshman-exam.easy-qfnu.top](https://freshman-exam.easy-qfnu.top/) API
-- Public read-only pre-course catalog and schedule queries via [precourse.easy-qfnu.top](https://precourse.easy-qfnu.top/) (no JWXT login)
-- Live read-only course-selection catalog queries during an open round (requires JWXT login; never submits selection)
-- Public read-only course and teacher recommendations (no JWXT login)
-- Live read-only library seat-availability queries: campus/floor/area list and per-seat status (no login)
+## 快速开始
 
-Library queries report live seat availability only and never book, cancel, check in, or check out a seat. The CLI is query-only except for explicitly confirmed student-evaluation submissions; feedback and recommendation submission are offline, and it never performs course selection or preselection (`选课`/`预选课`).
-
-## Skill layout
-
-```text
-easy-qfnu-skill/
-  SKILL.md
-  VERSION
-  agents/openai.yaml
-  python/                    # standard-library CLI
-  scripts/easy-qfnu         # public Python launcher
-  references/jwc.md
-  references/jwxt.md
-  references/freshman.md
-  references/precourses.md
-  references/recommendations.md
-  references/library.md
-```
-
-## Setup
-
-Requires Python 3. The CLI is standard-library Python shipped with the skill; there is no platform binary, pip install, or `PATH` change. From the repository root:
+需要 Python 3，无需安装依赖。在仓库根目录验证：
 
 ```bash
 ./scripts/easy-qfnu version
 ```
 
-If `python3` is missing, install Python 3 and retry. Do not download a Go binary.
+推荐直接在支持本 Skill 的 Agent 中使用，例如：“查一下最近的重要通知”“看看我本周的课表”。Agent 会按 `SKILL.md` 调用对应命令；完整规则和命令见 `SKILL.md`。
 
-每次使用前先读取并更新到最新公开 Release/Tag，再重新读取 `SKILL.md`。本地版本来自仓库根目录的 `VERSION` 文件。
-
-Qiangzhi login uses model vision by default and requires no extra package:
+## 常用命令
 
 ```bash
-easy-qfnu jwxt captcha --out /tmp/jwxt-captcha.png   # save captcha image and login session
-easy-qfnu jwxt login --username <student-id> --password <password> --captcha <captcha-text>
+# 教务处通知
+./scripts/easy-qfnu jwc list --channel notices --limit 10
+./scripts/easy-qfnu jwc search "选课"
+
+# 预选课缓存与公开推荐
+./scripts/easy-qfnu precourse search "音乐鉴赏"
+./scripts/easy-qfnu recommendation search --course "高等数学"
+
+# 选课期间实时目录（需要教务登录）
+./scripts/easy-qfnu jwxt xk rounds
+./scripts/easy-qfnu jwxt xk search --course "音乐鉴赏"
+
+# 图书馆座位
+./scripts/easy-qfnu library areas
+./scripts/easy-qfnu library seats --area 12 --free-only
 ```
 
-Credentials are never saved unless explicitly enabled with `--save-credentials yes` or `QFNU_JWXT_SAVE_CREDENTIALS=yes`; `--save-credentials no` is also accepted. Credentials are stored in `~/.local/state/easy-qfnu-skill/jwxt-credentials.json` with access restricted to the current user.
+命令统一输出 JSON。
 
-When model vision is unavailable, show the same image to the user and submit their reading:
+## 教务登录
+
+使用强智教务前先登录：
 
 ```bash
-easy-qfnu jwxt captcha --out /tmp/jwxt-captcha.png
-easy-qfnu jwxt login --username <student-id> --password <password> --captcha "<user-reading>"
+./scripts/easy-qfnu jwxt captcha --out /tmp/jwxt-captcha.png
+./scripts/easy-qfnu jwxt login --username <学号> --password <密码> --captcha <验证码>
+./scripts/easy-qfnu jwxt status
 ```
 
-`jwxt login` always requires `--captcha`; without it the command fails with `captcha is required` and makes no request. Never guess captcha text.
+验证码需要由 Agent 看图识别，或由用户读出。密码和会话文件默认不会保存；只有显式传入 `--save-credentials yes` 或设置 `QFNU_JWXT_SAVE_CREDENTIALS=yes` 才会保存凭据。不要把密码、Cookie 或 Token 提交到仓库。
 
-Environment variables:
-
-| Variable | Description |
-|---|---|
-| `QFNU_JWXT_USERNAME` | Student ID; alternative to `--username` |
-| `QFNU_JWXT_PASSWORD` | Teaching-system password; alternative to `--password` |
-| `QFNU_JWXT_COOKIE_PATH` | Session Cookie JSON path; default `~/.local/state/easy-qfnu-skill/jwxt-session.json` |
-| `QFNU_JWXT_CREDENTIALS_PATH` | Automatic-login credential path; default `~/.local/state/easy-qfnu-skill/jwxt-credentials.json` |
-| `QFNU_JWXT_SAVE_CREDENTIALS` | Non-interactive save choice; only `yes` saves credentials |
-
-Never commit credentials or the session file.
-
-## CLI
+登录后常用查询：
 
 ```bash
-easy-qfnu jwc list --channel notices --limit 10
-easy-qfnu jwc search "选课"
-easy-qfnu jwc get info/1103/7719.htm
-easy-qfnu freshman search "校规" --page-size 20
-easy-qfnu precourse search "音乐鉴赏"
-easy-qfnu precourse search --teacher-name "王" --campus "日照"
-easy-qfnu precourse meta
-easy-qfnu precourse popular --field teacherName
-easy-qfnu jwxt xk rounds
-easy-qfnu jwxt xk search --course "音乐鉴赏"
-easy-qfnu recommendation search --course "高等数学"
-easy-qfnu recommendation search --teacher "张" --top 20
-easy-qfnu library areas
-easy-qfnu library seats --area 12 --date 2026-10-03 --free-only
-
-easy-qfnu jwxt captcha --out /tmp/jwxt-captcha.png  # model vision or user visual reading
-easy-qfnu jwxt login --username <student-id> --password <password> --captcha <captcha-text>
-easy-qfnu jwxt status   # logged_in + session_expired + profile
-easy-qfnu jwxt grades --semester 2025-2026-3
-easy-qfnu jwxt schedule --semester 2025-2026-3 --week 1
-easy-qfnu jwxt exams --semester 2025-2026-3
-easy-qfnu jwxt exams --term-category 期末
-easy-qfnu jwxt program
-easy-qfnu jwxt program --keyword "高等数学"
-easy-qfnu jwxt evaluations
-easy-qfnu jwxt evaluate --score 89                         # preview only
-easy-qfnu jwxt evaluate --score 89 --course 0 --confirm    # submit after explicit approval
-easy-qfnu jwxt login --save-credentials yes  # use arguments, environment, or saved credentials
-easy-qfnu jwxt logout  # clear the session; preserve credentials
-easy-qfnu jwxt logout --forget-credentials  # clear session and credentials
-easy-qfnu jwxt forget-credentials  # clear saved credentials only
+./scripts/easy-qfnu jwxt grades --semester 2025-2026-3
+./scripts/easy-qfnu jwxt schedule --semester 2025-2026-3 --week 1
+./scripts/easy-qfnu jwxt exams --semester 2025-2026-3
+./scripts/easy-qfnu jwxt program
 ```
 
-When `jwxt status` reports an expired session, it never logs in automatically: run `jwxt captcha` for a new image and submit a fresh reading. Password errors and accounts logged in elsewhere stop immediately without repeated retries.
+## 评教
 
-A captcha error means only that the current reading does not match. Run `jwxt captcha` again for a new image and session, then submit `jwxt login --captcha`; allow at most 3 consecutive attempts. Do not treat one captcha error as a password error.
+先查看待评课程，再生成预览：
 
-`jwxt evaluations` lists the current evaluation batch. `jwxt evaluate --score <target>` builds a preview for every pending course and performs no POST by default. After reviewing course names, teachers, indicators, and totals with the user, rerun the same command with `--confirm` to submit. Use `--course <id>` to limit the batch. A target of 100 may trigger the system's option restriction; 98 or lower is recommended. The command never uses the legacy restriction-bypass flow and never retries an ambiguous submission.
+```bash
+./scripts/easy-qfnu jwxt evaluations
+./scripts/easy-qfnu jwxt evaluate --score 89
+```
 
-`jwxt schedule` returns `items` and `schedule` arrays with weekday, period, course name, and cell details. Empty cells are omitted. Pass `--week` for one week or omit it for all weeks.
+`--score` 表示目标总分，CLI 会选择最接近且满足教务限制的方案。教务要求各指标不能全部选择同一个选项，因此全同档组合会被排除；同一总分下若存在不同选法，会保留满足限制的方案。
 
-Output is JSON. JWC requires network access to `jwc.qfnu.edu.cn`; JWXT requires `zhjw.qfnu.edu.cn`; freshman search, public pre-course queries, and public recommendation queries require their respective read-only services; library seat queries require `libyy.qfnu.edu.cn` and need no login. Cached pre-course data is a scheduled snapshot and may lag the teaching system; it is not a course-selection result. While a selection round is open, `jwxt xk search` is the live catalog: it is more timely, requires login, and `located_modules` tells which selection module actually contains the course (the official webpage may hide modules by grade). Neither command submits enrollment. Recommendation search never sends a teaching-system session. Library seat queries never reserve anything: a seat shown as 空闲 can be taken at any moment.
+预览不会提交。核对课程、教师、各指标选项和总分后，只有用户在当前对话中明确同意，才可加 `--confirm` 提交指定课程：
+
+```bash
+./scripts/easy-qfnu jwxt evaluate --score 89 --course 0 --confirm
+```
+
+## 数据说明
+
+- 预选课缓存是后台定时快照，可能有延迟，不等同于实时选课结果。
+- `jwxt xk search` 是选课期间的实时目录查询，但只查询，不提交选课。
+- 图书馆结果只是实时快照，不会预约座位；状态为“空闲”的座位仍可能被他人占用。
+- 教务、图书馆及公开查询服务均需网络访问。
+
+## 仓库来源
+
+源码、版本 Tag 和公开 Release：<https://github.com/w1ndys/easy-qfnu-skill>。

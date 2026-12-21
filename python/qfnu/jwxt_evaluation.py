@@ -15,6 +15,9 @@ FORM_RE = re.compile(r'(?is)<form\b[^>]*id=["\']Form1["\'][^>]*>(.*?)</form\s*>'
 INPUT_RE = re.compile(r"(?is)<input\b[^>]*>")
 RADIO_RE = re.compile(r'(?is)<input\b[^>]*type=["\']radio["\'][^>]*>')
 SCORE_RE = re.compile(r"([0-9]+(?:\.[0-9]+)?)")
+LABEL_SCORE_RE = re.compile(
+    r"([^()（）]+?)\s*[（(]\s*([0-9]+(?:\.[0-9]+)?)\s*[）)]"
+)
 SUCCESS_MARKERS = ["保存成功", "提交成功", "评价成功"]
 PREVIEW_HINT = "当前为预览模式；确认课程、教师和分数后，重新运行相同命令并追加 --confirm 才会提交"
 SCORE_100_WARNING = "目标 100 分可能触发教务系统的选项限制，建议使用 98 或更低分数"
@@ -143,16 +146,58 @@ def evaluation_score(row):
 
 
 def evaluation_options(row):
-    radios = RADIO_RE.findall(row)
-    if not radios:
+    radio_matches = list(RADIO_RE.finditer(row))
+    if not radio_matches:
         return []
-    score = evaluation_score(row)
+    row_score = evaluation_score(row)
     options = []
-    for tag in radios:
+    for position, match in enumerate(radio_matches):
+        tag = match.group(0)
         option_id = attr(tag, "value")
-        if option_id != "":
-            options.append({"option_id": option_id, "label": option_id, "score": score})
+        if option_id == "":
+            continue
+        end = radio_matches[position + 1].start() if position + 1 < len(radio_matches) else len(row)
+        segment = row[match.end() : end]
+        label_segment = re.split(r"(?i)<input\b", segment, maxsplit=1)[0]
+        label_text = strip_tags(label_segment)
+        label_match = LABEL_SCORE_RE.search(label_text)
+        if label_match is not None:
+            label = label_match.group(1).strip()
+            score = float(label_match.group(2))
+            choice_key = "label:" + normalize_choice_label(label)
+        else:
+            label = label_text.strip() or option_id
+            score = row_score
+            choice_key = "position:" + str(len(options))
+        hidden_score = evaluation_hidden_option_score(segment)
+        if hidden_score is not None:
+            score = hidden_score
+        options.append(
+            {
+                "option_id": option_id,
+                "label": label,
+                "score": score,
+                "choice_key": choice_key,
+            }
+        )
     return options
+
+
+def normalize_choice_label(label):
+    return "".join(label.split()).casefold()
+
+
+def evaluation_hidden_option_score(segment):
+    for tag in INPUT_RE.findall(segment):
+        if attr(tag, "type").lower() != "hidden":
+            continue
+        name = attr(tag, "name")
+        if not name.startswith("pj0601fz_"):
+            continue
+        value = attr(tag, "value")
+        if SCORE_RE.fullmatch(value):
+            return float(value)
+    return None
 
 
 def parse_evaluation_indicator(row):
@@ -211,34 +256,74 @@ def evaluation_option_values(option):
     return option_id, float(score)
 
 
-def add_preset_option(nxt, total, selections, indicator_id, option):
+def evaluation_choice_key(option, position):
+    choice_key = option.get("choice_key")
+    if isinstance(choice_key, str) and choice_key.strip() != "":
+        return choice_key
+    label = option.get("label")
+    option_id = option.get("option_id")
+    if isinstance(label, str) and label.strip() != "" and label != option_id:
+        return "label:" + normalize_choice_label(label)
+    return "position:" + str(position)
+
+
+def next_choice_state(previous, current):
+    if previous == "":
+        return current
+    if previous is None:
+        return None
+    if previous == current:
+        return current
+    return None
+
+
+def add_preset_option(nxt, total, uniform, selections, indicator_id, option, position):
     value, score = evaluation_option_values(option)
     candidate = dict(selections)
     candidate[indicator_id] = value
     combined = total + int(score * 100 + 0.5)
-    if combined not in nxt:
-        nxt[combined] = candidate
+    choice = evaluation_choice_key(option, position)
+    state = (combined, next_choice_state(uniform, choice))
+    if state not in nxt:
+        nxt[state] = candidate
 
 
 def evaluation_preset(detail, target):
-    totals = {0: {}}
+    totals = {(0, ""): {}}
     for indicator_id in detail["ids"]:
         nxt = {}
-        for total, selections in totals.items():
-            for option in detail["options"].get(indicator_id) or []:
-                add_preset_option(nxt, total, selections, indicator_id, option)
+        for (total, uniform), selections in totals.items():
+            for position, option in enumerate(detail["options"].get(indicator_id) or []):
+                add_preset_option(
+                    nxt,
+                    total,
+                    uniform,
+                    selections,
+                    indicator_id,
+                    option,
+                    position,
+                )
         if not nxt:
             raise JWXTError("evaluation indicator " + indicator_id + " has no valid options")
         totals = nxt
+    candidates = list(totals)
+    if len(detail["ids"]) >= 2:
+        candidates = [state for state in candidates if state[1] is None]
+    if not candidates:
+        raise JWXTError(
+            "no valid evaluation combination",
+            "当前评教表无法在避免所有指标选择同一档的同时生成方案",
+        )
     best, best_distance = 0, 10**18
-    for total in totals:
+    for total, uniform in candidates:
         distance = total - target * 100
         if distance < 0:
             distance = -distance
         if distance < best_distance or (distance == best_distance and total > best):
             best = total
             best_distance = distance
-    return totals[best], best / 100.0
+    best_state = next(state for state in candidates if state[0] == best)
+    return totals[best_state], best / 100.0
 
 
 def evaluation_preview(detail, selections):

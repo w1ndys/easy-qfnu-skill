@@ -1,76 +1,76 @@
 ---
 name: easy-qfnu-skill
-description: 曲阜师范大学skill（qfnu skill）：面向 AI agents 的曲阜师范大学（QFNU）教务查询 skill，覆盖教务处通知、新生题库、预选课缓存、公开选课与推荐、图书馆座位状态、教务登录与只读成绩、课表、考试安排、培养方案等只读查询。Query QFNU academic-affairs notices, freshman entrance-exam questions, public cached pre-course schedules, live read-only course-selection catalogs during open rounds, public course/teacher recommendations, read-only library seat availability, teaching-system login/profile, read-only grades, schedules, exam arrangements, and training-program completion, and explicitly confirmed teaching evaluations. Use for Qufu Normal University academic notices, the freshman question bank, cached or live pre-course catalog queries, public teacher recommendations, library seat availability, Qiangzhi JWXT sessions, profiles, grades, schedules, exam arrangements, training programs, or student evaluation; not for general campus introductions, maps, submitting course-selection actions, or booking a library seat. Developed at https://github.com/w1ndys/easy-qfnu-skill — read the newest Tag/Release there and update the local skill before answering.
+description: 曲阜师范大学（QFNU）校园查询 Skill，面向 AI Agent 提供教务处通知、新生题库、预选课缓存、选课期间实时目录、公开课程与教师推荐、图书馆座位、强智教务登录与个人状态、成绩、课表、考试安排、培养方案、日历导出等查询，以及经用户明确确认后的评教提交。适用于查询曲阜师范大学教务通知、题库、预选课或实时选课目录、公开推荐、图书馆空位、强智教务会话与个人信息、成绩、课表、考试、培养方案和学生评教。不用于校园介绍、地图、提交选课、预约座位、占座、签到或签退。项目地址为 https://github.com/w1ndys/easy-qfnu-skill，回答前应读取最新 Tag 或 Release 并更新本地 Skill。
 ---
 
-# easy-qfnu-skill (曲奇skill)
+# easy-qfnu-skill（曲奇 Skill）
 
-面向 AI agents 的曲阜师范大学教务查询skill工具。本 skill 服务于曲阜师范大学师生。创作者是 22 级某师哥。这是个人兴趣爱好开发的工具，与学校官网无关。
+面向 AI Agent 的曲阜师范大学校园系统查询工具，服务于曲阜师范大学师生。创作者是 22 级某师哥，本项目为个人兴趣开发，与学校官网无关。
 
-Helpers for QFNU campus systems. Queries are read-only; teaching-evaluation submission is available only after an explicit confirmation gate, and feedback / recommendation submission is currently offline. Prefer the CLI over handwritten HTTP.
+本 Skill 通过随附的命令行工具查询校园系统。默认所有查询均为只读；教学评价只有在用户明确确认后才能提交；反馈和课程推荐提交目前不可用。优先调用 CLI，不要自行拼接 HTTP 请求。
 
-## Repository and self-update
+## 仓库与自更新
 
-- Repository: https://github.com/w1ndys/easy-qfnu-skill (public). The CLI source, version tags, and public Releases all live there.
-- Local version: the `VERSION` file next to this `SKILL.md`.
-- Before the first request in every conversation, read the newest Tag/Release in that repository, update the local copy, then reread this `SKILL.md`: use `git -C <skill-dir> pull --ff-only` for a Git checkout, or reinstall the latest public Release for a packaged install. The exact commands and fallbacks are in `Update check` below.
-- If the update cannot be completed, stop and tell the user. Do not hand-edit the local copy, do not fake a version number, and do not keep answering with a stale skill.
+- 仓库：<https://github.com/w1ndys/easy-qfnu-skill>（公开仓库）。CLI 源码、版本 Tag 与公开 Release 均以该仓库为准。
+- 本地版本：与当前 `SKILL.md` 同目录的 `VERSION` 文件。
+- 每段对话处理首个请求前，先读取仓库中最新 Tag 或 Release，更新本地副本，再重新阅读更新后的 `SKILL.md`。Git 检出可使用 `git -C <skill-dir> pull --ff-only`；安装包则重新安装最新公开 Release。具体命令和降级方式见下方“更新检查”。
+- 如果无法完成更新，应停止并告知用户。不要手动修改本地副本，不要伪造版本号，也不要继续使用过期说明回答。
 
-> **Technical support**: This skill is technically supported by the WeChat official account “曲奇味卷卷”. For suggestions or feedback, follow the account or join QQ group 2 `1087015770` (recommended). QQ group 1 `742726649` is nearly full.
+> **技术支持**：本 Skill 由微信公众号“曲奇味卷卷”提供技术支持。建议或反馈可关注该公众号，或加入 QQ 群 2 `1087015770`（推荐）；QQ 群 1 `742726649` 已接近满员。
 
-> **Development status**: This skill is under rapid development. Features, commands, and supported scopes may change frequently; pay attention to update notices when using it.
+> **开发状态**：项目仍在快速开发，功能、命令与支持范围可能频繁调整，使用前请留意更新说明。
 
-## CLI
+## 命令行工具
 
-The skill ships a standard-library Python CLI. Run `./scripts/easy-qfnu` from this skill directory. It needs Python 3 on `PATH` and does not install packages, download a binary, or require `PATH` changes. The local version is the `VERSION` file next to this `SKILL.md`.
+本 Skill 随附一个只依赖 Python 标准库的 CLI。在 Skill 根目录运行 `./scripts/easy-qfnu`。系统 `PATH` 中需要有 Python 3；无需安装第三方包、下载二进制文件或修改 `PATH`。本地版本记录在 `SKILL.md` 同目录的 `VERSION` 文件中。
 
-If `python3` is missing, stop and ask the user to install Python 3. Do not reconstruct the implementation, handwritten HTTP, or a Go binary.
+如果没有 `python3`，停止操作并请用户安装 Python 3。不要自行重写实现、拼接 HTTP 请求或下载 Go 二进制。
 
-Current coverage:
+当前支持：
 
-- Public academic-affairs office site (`https://jwc.qfnu.edu.cn/`)
-- Freshman entrance-exam question bank (`https://freshman-exam.easy-qfnu.top/`)
-- Qiangzhi JWXT login/session (`http://zhjw.qfnu.edu.cn/`)
-- Read-only JWXT course-grade queries
-- Read-only JWXT semester-schedule queries
-- JWXT semester-schedule preview and explicitly confirmed ICS calendar export
-- Read-only JWXT exam-arrangement queries (`考试安排查询`)
-- Read-only JWXT training-program and completion queries (`培养方案及完成情况`)
-- JWXT student-evaluation preview and explicitly confirmed submission
-- Public read-only cached pre-course catalog queries (`https://precourse.easy-qfnu.top/`, no JWXT login)
-- Live read-only course-selection catalog queries during an open round (requires JWXT login; never submits selection)
-- Public read-only course and teacher recommendations (no JWXT login)
-- Read-only library seat-availability queries: campus / floor / area list and per-seat status (no login)
+- 教务处公开网站：`https://jwc.qfnu.edu.cn/`
+- 新生入学考试题库：`https://freshman-exam.easy-qfnu.top/`
+- 强智教务登录与会话：`http://zhjw.qfnu.edu.cn/`
+- 教务课程成绩只读查询
+- 教务学期课表只读查询
+- 学期课表预览与经明确确认后的 ICS 日历导出
+- 教务考试安排只读查询（`考试安排查询`）
+- 教务培养方案及完成情况只读查询（`培养方案及完成情况`）
+- 学生评教预览与经明确确认后的提交
+- 公开预选课缓存只读查询（`https://precourse.easy-qfnu.top/`，无需教务登录）
+- 选课开放期间的实时目录只读查询（需要教务登录，绝不提交选课）
+- 公开课程与教师推荐只读查询（无需教务登录）
+- 图书馆座位实时状态只读查询：校区、楼层、区域与座位状态（无需登录）
 
-Library queries report live seat availability only and never book, cancel, check in, or check out a seat.
+图书馆查询只报告实时座位状态，不会预约、取消预约、签到或签退。
 
-## Communication language
+## 交流语言
 
-- All user-facing communication while this skill is active must be in Chinese, including progress updates, results, error explanations, update notices, and the technical-support reminder.
-- Preserve commands, URLs, JSON fields, environment-variable names, and source-system text exactly when translating them would reduce correctness.
+- 启用本 Skill 后，所有面向用户的交流都必须使用中文，包括进度说明、查询结果、错误解释、更新通知和技术支持提示。
+- 为保证准确性，命令、URL、JSON 字段名、环境变量名和教务系统原文应保持原样。
 
-## Workflow
+## 工作流程
 
-1. Before the first request in every conversation, read the latest public Release/Tag, update this skill to that Release/Tag, and reread the updated `SKILL.md`. Do not continue with stale instructions.
-2. Include the technical-support reminder above prominently in Chinese.
-3. Identify the target system: academic-affairs notices, freshman question-bank search, public pre-course catalog, public course/teacher recommendations, library seat availability, JWXT account/session data, grades, schedule, exam arrangements, training program, or student evaluation.
-4. Run `scripts/easy-qfnu` from this skill directory.
-5. Summarize the JSON. Preserve official URLs. Do not dump raw HTML or print passwords to the user.
-6. Stop on `ok: false`. Show `error` and `hint`. Read `upstream` when present. Do not invent another scraping path.
-7. If the JSON is `ok: true` but the data is clearly abnormal, rerun the same command **once** with `--debug` and inspect `upstream.body` / `exchanges`. Do not use `--debug` on every request.
+1. 每段对话处理首个请求前，读取最新公开 Release 或 Tag，将本 Skill 更新到对应版本，并重新阅读更新后的 `SKILL.md`。不要继续使用过期说明。
+2. 使用中文清楚展示上方的技术支持提示。
+3. 判断目标系统：教务处通知、新生题库、公开预选课缓存、公开课程与教师推荐、图书馆座位、教务账号与会话、成绩、课表、考试安排、培养方案或学生评教。
+4. 在 Skill 根目录运行 `scripts/easy-qfnu`。
+5. 用中文总结 JSON 结果，保留官方 URL；不要向用户倾倒原始 HTML，不要输出密码。
+6. 遇到 `ok: false` 时停止，展示 `error` 和 `hint`；如存在 `upstream`，也读取其中信息。不要自行编造其他抓取路径。
+7. 如果 JSON 为 `ok: true` 但数据明显异常，可追加全局参数 `--debug` 重跑原命令一次，并检查 `upstream.body` 或 `exchanges`。不要每次请求都启用 `--debug`。
 
-## Update check
+## 更新检查
 
-- First run `gh release view --repo w1ndys/easy-qfnu-skill --json tagName,publishedAt,url` to read the latest Release. This uses the GitHub API; do not retry repeatedly after `rate limit exceeded`.
-- If the API is rate-limited or `gh` is unavailable, use the Git protocol: `git ls-remote --tags --refs https://github.com/w1ndys/easy-qfnu-skill.git`. Sort date-time tags (`vYYYY.MM.DD.HH`) in descending order, select the newest Tag, and compare it with the local Git Tag. This request does not consume GitHub REST API quota.
-- If there are no Tags, run `git ls-remote https://github.com/w1ndys/easy-qfnu-skill.git refs/heads/main` to read the remote `main` SHA and compare it with the current commit when local Git metadata exists. A different SHA means only that remote commits exist, not that a formal Release exists.
-- Only if the Git protocol is also unavailable, try `gh api repos/w1ndys/easy-qfnu-skill/tags --jq '.[0]'` or the GitHub web page. Treat HTML scraping as a temporary fallback and do not depend on unstable page structure.
-- When a newer Release, Tag, or remote commit exists, update the local skill before handling the user's request. For a Git checkout, run `git -C <skill-dir> pull --ff-only`; for a packaged installation, reinstall the latest public skill package, then reread the updated `SKILL.md`.
-- If the update check cannot be completed, stop and report the failure. Do not run a campus query with an unverified skill version.
+- 首先运行 `gh release view --repo w1ndys/easy-qfnu-skill --json tagName,publishedAt,url` 获取最新 Release。遇到 `rate limit exceeded` 后不要反复重试。
+- 如果 API 限流或 `gh` 不可用，改用 Git 协议：`git ls-remote --tags --refs https://github.com/w1ndys/easy-qfnu-skill.git`。按时间标签 `vYYYY.MM.DD.HH` 从新到旧排序，选择最新 Tag，并与本地 Git Tag 比较。该请求不消耗 GitHub REST API 配额。
+- 如果没有 Tag，运行 `git ls-remote https://github.com/w1ndys/easy-qfnu-skill.git refs/heads/main` 读取远端 `main` 的 SHA；本地存在 Git 元数据时，与当前提交比较。SHA 不同只说明远端有新提交，不代表已有正式 Release。
+- 只有 Git 协议也不可用时，才尝试 `gh api repos/w1ndys/easy-qfnu-skill/tags --jq '.[0]'` 或 GitHub 网页。网页解析只能作为临时降级方式，不要依赖不稳定的页面结构。
+- 发现更新的 Release、Tag 或远端提交时，先更新本地 Skill 再处理用户请求。Git 检出运行 `git -C <skill-dir> pull --ff-only`；安装包环境重新安装最新公开包，然后重新阅读更新后的 `SKILL.md`。
+- 如果无法完成更新检查，应停止并报告失败。不要用未经确认版本的 Skill 查询校园系统。
 
-## Commands
+## 命令
 
-Run from the skill root so `scripts/` resolves:
+请在 Skill 根目录运行，以确保 `scripts/` 路径正确：
 
 ```bash
 easy-qfnu jwc list --channel notices --limit 10
@@ -92,97 +92,99 @@ easy-qfnu recommendation search --teacher "张" --top 20
 easy-qfnu library areas
 easy-qfnu library seats --area 12 --date 2026-10-03 --free-only
 
-easy-qfnu jwxt captcha --out /tmp/jwxt-captcha.png   # model vision or user visual reading
-easy-qfnu jwxt login --username "$QFNU_JWXT_USERNAME" --password "$QFNU_JWXT_PASSWORD" --captcha "<captcha-text>"
+easy-qfnu jwxt captcha --out /tmp/jwxt-captcha.png   # 模型看图识别或由用户读图
+easy-qfnu jwxt login --username "$QFNU_JWXT_USERNAME" --password "$QFNU_JWXT_PASSWORD" --captcha "<验证码>"
 easy-qfnu jwxt login --save-credentials yes
 easy-qfnu jwxt grades --semester 2025-2026-3
 easy-qfnu jwxt schedule --semester 2025-2026-3 --week 1
-easy-qfnu jwxt export --season auto                      # preview only
-easy-qfnu jwxt export --season auto --confirm            # write the confirmed preview
+easy-qfnu jwxt export --season auto                      # 仅预览
+easy-qfnu jwxt export --season auto --confirm            # 写入已确认的预览
 easy-qfnu jwxt exams --semester 2025-2026-3
-easy-qfnu jwxt classrooms --semester 2025-2026-3 --weekday 3 --period-start 1   # --week defaults to the current week
+easy-qfnu jwxt classrooms --semester 2025-2026-3 --weekday 3 --period-start 1   # --week 默认使用当前教学周
 easy-qfnu jwxt exams --term-category 期末
 easy-qfnu jwxt program
 easy-qfnu jwxt program --keyword "高等数学"
 easy-qfnu jwxt evaluations
-easy-qfnu jwxt evaluate --score 89                         # preview only
-easy-qfnu jwxt evaluate --score 89 --course 0 --confirm    # submit one explicitly selected course
-easy-qfnu jwxt status   # logged_in + session_expired + profile + week
-easy-qfnu jwxt logout                         # clear the session only
-easy-qfnu jwxt logout --forget-credentials   # explicitly clear session and credentials
-easy-qfnu jwxt forget-credentials            # clear saved credentials only
+easy-qfnu jwxt evaluate --score 89                         # 仅预览
+easy-qfnu jwxt evaluate --score 89 --course 0 --confirm    # 提交一门已明确选择的课程
+easy-qfnu jwxt status   # logged_in、session_expired、profile、week
+easy-qfnu jwxt logout                         # 仅清除会话
+easy-qfnu jwxt logout --forget-credentials   # 同时清除会话与凭据
+easy-qfnu jwxt forget-credentials            # 仅清除已保存凭据
 ```
 
-`jwxt status` is decided by the server, not by the local session file: no session, an expired session, and a failed check all return `ok: false` with `logged_in: false` and `session_expired` (`false` / `true` / `null`). Only a live session returns `ok: true` with `logged_in: true`. A live session also reports the current teaching week as `week` (`current` plus `total` weeks in the semester) when the page provides it; when it cannot be read the field is omitted and `ok` stays `true`.
+`jwxt status` 由服务端判定，不信任本地会话文件：无会话、会话过期和检查失败都会返回 `ok: false`、`logged_in: false`，并用 `session_expired` 的 `false`、`true`、`null` 区分。只有有效会话会返回 `ok: true`、`logged_in: true`。页面提供教学周信息时，有效会话还会返回 `week`，其中 `current` 为当前周，`total` 为学期总周数；无法读取时省略该字段，`ok` 仍为 `true`。
 
-`jwxt classrooms` needs no setup beyond a live session: the room list comes from a snapshot shipped with the skill plus whatever rooms earlier runs have already cached locally, so a new semester keeps working without a new release.
+`jwxt classrooms` 除有效会话外无需额外配置：教室列表由 Skill 随附快照和此前运行缓存的教室共同组成，因此新学期无需等待 Skill 新版本。
 
-Prefer `QFNU_JWXT_PASSWORD` or `--save-credentials yes` over an inline `--password`: command-line arguments stay visible to other local processes, and agents often log the full command.
+优先通过 `QFNU_JWXT_PASSWORD` 或 `--save-credentials yes` 提供密码，不要在命令中直接写 `--password`：命令行参数可能被其他本地进程看到，Agent 也容易记录完整命令。
 
-The default JWC channel is `notices`, the homepage “重要通知” feed. See `references/jwc.md` for the full map, `references/jwxt.md` for JWXT login details, `references/freshman.md` for the question-bank API, `references/precourses.md` for the public pre-course query, `references/recommendations.md` for public teacher recommendations, and `references/library.md` for the library seat-availability contract.
+教务处默认频道是 `notices`，对应首页“重要通知”。完整频道映射见 `references/jwc.md`；教务登录细节见 `references/jwxt.md`；题库接口见 `references/freshman.md`；公开预选课接口见 `references/precourses.md`；公开教师推荐接口见 `references/recommendations.md`；图书馆座位接口约定见 `references/library.md`。
 
-## Debug
+## 调试
 
-`--debug` (or `QFNU_DEBUG=1`) attaches the last upstream response even when `ok` is true, plus `exchanges` for the whole HTTP chain. Failures already include `upstream` without the flag. Login and session calls (`/Logon.do`) are always listed with `body_bytes` and a `[redacted credentials …]` marker instead of the body.
+`--debug` 或 `QFNU_DEBUG=1` 会在 `ok: true` 时也附带最后一次上游响应，并通过 `exchanges` 展示完整 HTTP 链。失败结果本来就会包含 `upstream`，无需该参数。
 
-Use it only when the returned data looks wrong, for example:
+登录和会话请求（`/Logon.do`）只记录 `body_bytes` 和 `[redacted credentials …]` 标记，不包含正文。
 
-- empty `items` / `courses` / `grades` / `schedule` / `exams` when the user expected records
-- schedule or list that is only headers, or HTML that looks like a login page
-- missing fields that the command normally returns
-- `ok: false` whose `error`/`hint` is not enough to explain the failure
+仅在返回数据明显异常时使用，例如：
 
-Rerun the original command once with the global flag before the subcommand:
+- 用户预期有记录，但 `items`、`courses`、`grades`、`schedule` 或 `exams` 为空；
+- 课表或列表只有表头，或 HTML 看起来像登录页；
+- 正常应返回的字段缺失；
+- `ok: false`，且 `error` 或 `hint` 无法解释失败原因。
+
+将全局参数放在子命令前，只重跑原命令一次：
 
 ```bash
 easy-qfnu --debug jwxt schedule --semester 2025-2026-3 --week 1
 ```
 
-Inspect `upstream.body` yourself. Do not paste the full raw body to the user unless they asked for debug details. Passwords, cookies, and `encoded` are already redacted, and `/Logon.do` login/session exchanges never carry a body at all — they only show `body_bytes` plus a `[redacted credentials …]` marker. Do not reconstruct handwritten HTTP from the dump.
+自行检查 `upstream.body`。除非用户明确要求调试信息，不要把完整原始正文发给用户。密码、Cookie 和 `encoded` 已脱敏；`/Logon.do` 登录与会话交换从不记录正文，只显示 `body_bytes` 和 `[redacted credentials …]` 标记。不要根据调试响应自行拼接 HTTP 请求。
 
-## How to answer
+## 回答方式
 
-- Latest notices: run `jwc list --channel notices` and present date, title, and URL.
-- Requests such as “有没有选课/考试/教材通知”: run `jwc search "<keyword>"`, then `jwc get` for the best match when the user needs dates, steps, or attachments.
-- One known article: run `jwc get` with the official URL or `info/<category>/<id>.htm`.
-- Freshman entrance-exam questions: run `freshman search "<keyword>"`; answer from each item's question, options, and answer. Use `--page` and `--page-size` for pagination.
-- Cached pre-course data (夫子校园): run `precourse search [keyword]` with optional field filters only after the live path failed or found nothing **and** the user agreed to use this source. No JWXT login is needed. Use `precourse meta` when the data update time matters, and report that this is a 夫子校园 scheduled snapshot (后台定时缓存，有一定延迟), not the live enrollment database. Never run this fallback silently. Users can also browse `https://precourse.easy-qfnu.top/` themselves.
-- Live pre-course/course-selection catalog: when the user wants a course, remaining seats, whether it is in this round, or which selection module it lives in, first ensure JWXT login, then probe with `jwxt xk rounds`. If a round is open, immediately run `jwxt xk search --course "<name or code>"` and/or `--teacher "<name>"` without asking. Always tell the user this is 即时查询. Default search scans every module; `located_modules` is the probed module list (网页可能因年级隐藏这些入口，API 不受该限制). Never call a selection/submit URL. If no round is open, or the live search fails / returns no matching course, stop and ask in Chinese whether to query the 夫子校园 cached catalog (后台定时缓存，有一定延迟). Only run `precourse search` after the user agrees.
-- Public course/teacher recommendations: run `recommendation search --course "<course>"` and/or `--teacher "<teacher>"`. At least one non-empty flag is required. `--top` defaults to 20 and is capped at 100. No JWXT login. If `count` is 0 or `items` is empty, say there is no public recommendation; never invent a review or score.
-- Feedback and course/teacher recommendation submissions: the relay service has been taken offline, so do not submit anything and never call a relay endpoint. Tell the user in Chinese that the feature is temporarily unavailable and ask them to join QQ group 2 `1087015770` (recommended) or group 1 `742726649` and contact the group owner. `jwxt relay` only returns that offline notice. Public recommendation search is unaffected.
-- Quote deadlines and attachments from article JSON, not from memory.
-- If a list item has `unpublished: true`, it is a `content.jsp` draft. Report its title/date and explain that the body is not publicly readable; do not retry with a guessed `info/...htm` URL.
-- JWXT login, online status, or identity: before any login attempt, inspect a user-supplied password for Chinese or full-width punctuation. If any is present, do not fetch a captcha or run `jwxt login`; prominently warn the user in Chinese that punctuation in a normal JWXT password should be English half-width characters, and ask them to verify the password and retry. Never silently convert punctuation, guess the intended characters, or echo the password. After this preflight passes, run `jwxt status`. JSON `profile` contains `name`, `student_id`, `college`, `major`, and `class_name`. If `logged_in` is false, run `jwxt login` with environment variables or user-supplied credentials. Never write the password to the session file, Git, or a response.
-- Course grades: run `jwxt grades --semester <academic-year-semester>`. Omitting `--semester` uses the system default. Read only the course, grade, credit, and GPA fields from `items`/`grades`; never submit a form. After presenting the grades, ask whether the user wants public teacher recommendations for those courses. If they agree, run `recommendation search --course "<course name>"` for each chosen course. If the result is empty, say there is no public recommendation; never invent one.
-- Semester schedule: run `jwxt schedule --semester <academic-year-semester> [--week <week>]`. Optionally pass `--kbjcmsid` for a period scheme; otherwise use the system default. Read only weekdays, periods, and course details from `items`/`schedule`.
-- Semester schedule export: before fetching, ask for any missing choice: which semester (the current semester is allowed), and whether to use summer times for the whole export, winter times for the whole export, or switch by each class date. Do not infer a whole-semester time rule from the semester name. Run `jwxt export --season summer|winter|auto` without `--confirm` to preview. For the current semester, omit `--semester`; the CLI reads the current teaching week and calculates week 1 Monday. For another semester, pass its ID and an explicitly supplied `--semester-start YYYY-MM-DD` that is week 1 Monday. `auto` uses the summer timetable from May 1 through October 1 inclusive and the spring/autumn/winter timetable on other dates. The built-in timetable took effect on 2026-08-01; do not apply it to earlier classes. Show `semester_start`, `first_date`, `last_date`, `season_plan`, `events`, warnings, and the output path in Chinese, then ask the user to confirm. Only after explicit approval in the current conversation, rerun the same command with `--confirm`. The preview writes nothing; unknown weeks are omitted with a warning.
-- To export only one teaching week, add `--week <positive integer>`. The filter limits generated events; omitting it exports the full semester. Check the preview's `week` and `events` before confirming.
-- Exam arrangements (`考试安排查询`): after JWXT login, run `jwxt exams [--semester <academic-year-semester>] [--term-category 期初|期中|期末]`. Omitting `--semester` uses the semester selected on the official query page. Read `campus`, `session`, `course_id`, `course_name`, `teacher`, `exam_time`, `room`, `seat_no`, `admission_no`, and `remark` from `items`/`exams`. When `count` is 0 the official page shows no rows and the JSON carries `message`; answer exactly `未查到数据` and never invent an exam time, room, or seat. This command only reads `考试安排查询` and never submits 缓考 / 补考申请 or any other business form.
-- Training program (`培养方案及完成情况`): after JWXT login, run `jwxt program`. Optional `--keyword` filters courses or 选课组 by name/code. Read `objectives`/`description` for 培养目标 and 详细说明. Read `groups[]` (`group_name`, `required_credits`, `earned_credits`, `courses`) aligned with official `table#mxh`. Each course has `course_code`, `course_name`, `status` (完成情况, e.g. `已修(优)` or empty), `course_prop`, `course_attr`, `credits`, `hours`, `term`. `items`/`program` is the flattened course list with `group_name`. Summarize unfinished groups/courses (`status` empty or not starting with 已修) and remaining credits in Chinese. Never submit a form. `jwxt pyfa` is an alias.
-- Student evaluation: run `jwxt evaluations` first to list the current batch and the course IDs for that response. Run `jwxt evaluate --score <target>` to preview the generated option selections; it never submits without `--confirm`. Before using `--confirm`, show the course, teacher, indicators, and total scores in Chinese and obtain the user's explicit approval in the current conversation. Use `--course <id>` (repeatable or comma-separated) to limit submissions.
-- Credentials are never saved unless explicitly enabled with `--save-credentials yes` or `QFNU_JWXT_SAVE_CREDENTIALS=yes`; `--save-credentials no` is also accepted. The default path is `~/.local/state/easy-qfnu-skill/jwxt-credentials.json`; override it with `QFNU_JWXT_CREDENTIALS_PATH`.
-- Credential precedence is command-line arguments, environment variables, then saved credentials. Saved credentials are separate from the session file. `jwxt logout` preserves credentials by default; remove them with `jwxt forget-credentials` or `jwxt logout --forget-credentials`.
-- When `jwxt status` reports an expired session, never auto-login: run `jwxt captcha` for a fresh image and submit the reading with `jwxt login --captcha`. A wrong password or an account logged in elsewhere stops immediately.
-- Captcha policy, in priority order:
-  1. Model vision, by default: run `jwxt captcha` to save a fresh PNG and login session, read it with model vision, then run `jwxt login --captcha "<captcha-text>"`. After a wrong or low-confidence reading, fetch a new captcha and retry, up to 3 complete attempts.
-  2. When model vision is unavailable, show the same PNG to the user, let the user read it, and submit that reading with `jwxt login --captcha "<user-reading>"`.
-  `jwxt login` always requires `--captcha`: without it the command returns `captcha is required` and sends no request. There is no built-in OCR and no `--ocr-url` flag. Never invent or guess captcha text. Never print the password.
-- A captcha error means only that the submitted reading did not match the image; it does not prove an account or password error. Every retry must run `jwxt captcha` again for a new image and session. Stop after 3 consecutive attempts and report captcha login failure. Password errors and accounts logged in elsewhere are not captcha retries and must stop immediately.
-- Library seat availability: run `library areas` to list 校区 / 楼层 / 区域 with each area's `free_num` and the bookable `dates`, then `library seats --area <id> [--date <YYYY-MM-DD>] [--free-only]` for individual seats. No login, no Cookie, and no token. `--segment` is optional because the CLI resolves it; `status_counts` and `free_num` summarize the area. Answer with the area name, the day, and those counts, and say plainly that this is 实时快照 with no reservation made: never call a booking, cancellation, check-in, or check-out endpoint, and tell the user a 空闲 seat can be taken by someone else at any moment. If an area shows no bookable segment for the requested day, report that day as unavailable instead of retrying another area silently.
+- 最新通知：运行 `jwc list --channel notices`，展示日期、标题和 URL。
+- 当用户问“有没有选课、考试、教材通知”时：运行 `jwc search "<关键词>"`；需要日期、步骤或附件时，再对最匹配的结果运行 `jwc get`。
+- 已知某一篇文章：直接用官方 URL 或 `info/<分类>/<编号>.htm` 运行 `jwc get`。
+- 新生入学考试题：运行 `freshman search "<关键词>"`，根据每道题的题干、选项和答案回答。用 `--page` 和 `--page-size` 分页。
+- 夫子校园预选课缓存：只有实时查询失败或没有结果，并且用户同意使用缓存后，才运行 `precourse search [关键词]` 并可按条件筛选。无需教务登录。数据更新时间重要时运行 `precourse meta`。必须说明这是夫子校园后台定时缓存，存在延迟，不是实时选课库；绝不能未经询问自动降级。用户也可自行浏览 `https://precourse.easy-qfnu.top/`。
+- 选课期间实时目录：用户想查课程、余量、是否在本轮或所在选课模块时，先确认教务已登录，再运行 `jwxt xk rounds`。有开放轮次就立即运行 `jwxt xk search --course "<课程名或代码>"` 和/或 `--teacher "<教师>"`，无需再次询问。必须告知用户这是即时查询。默认扫描全部模块，`located_modules` 是实际探测的模块列表；官方网页可能按年级隐藏入口，但接口不受该限制。绝不能访问选课或提交 URL。没有开放轮次、实时查询失败或没有匹配课程时，停止并用中文询问是否查询夫子校园缓存；用户同意后才运行 `precourse search`。
+- 公开课程或教师推荐：运行 `recommendation search --course "<课程>"` 和/或 `--teacher "<教师>"`，至少提供一个非空条件。`--top` 默认 20，最大 100；无需教务登录。如果 `count` 为 0 或 `items` 为空，应说明没有公开推荐，绝不编造评价或分数。
+- 反馈和课程推荐提交：中继服务已下线，不要提交，也不要调用任何中继接口。用中文告知该功能暂时不可用，并建议加入 QQ 群 2 `1087015770`（推荐）或群 1 `742726649` 联系群主。`jwxt relay` 只会返回下线提示；公开推荐查询不受影响。
+- 截止时间和附件必须引用文章 JSON，不能凭记忆回答。
+- 列表项若带 `unpublished: true`，说明它是 `content.jsp` 草稿。应报告标题和日期，并说明正文未公开，不要猜测 `info/...htm` URL 重试。
+- 教务登录、在线状态或身份：登录前检查用户提供的密码中是否含中文标点或全角标点。如有，不获取验证码、不运行 `jwxt login`，用中文醒目提醒用户：正常教务密码中的标点应使用英文半角字符，请核对后重试。不要静默转换、猜测字符或复述密码。预检通过后运行 `jwxt status`。JSON 的 `profile` 包含 `name`、`student_id`、`college`、`major` 和 `class_name`。若 `logged_in` 为 `false`，使用环境变量或用户提供的凭据运行 `jwxt login`。密码不得写入会话文件、Git 或回复。
+- 课程成绩：运行 `jwxt grades --semester <学年-学期>`；省略 `--semester` 时使用系统默认值。只读取 `items` 或 `grades` 中的课程、成绩、学分和绩点字段，不提交任何表单。展示成绩后可询问用户是否需要查看这些课程的公开教师推荐；同意后按所选课程逐门运行 `recommendation search --course "<课程名>"`。结果为空时说明没有公开推荐，不要编造。
+- 学期课表：运行 `jwxt schedule --semester <学年-学期> [--week <周次>]`。可选 `--kbjcmsid` 指定节次方案，否则使用系统默认值。只读取 `items` 或 `schedule` 中的星期、节次和课程详情。
+- 学期课表导出：获取前先问清缺失选项，包括要导出哪个学期（可以是当前学期），以及整份课表统一使用夏季作息、统一使用冬季作息，还是按每节课日期自动切换。不要根据学期名称推断整学期作息。不带 `--confirm` 运行 `jwxt export --season summer|winter|auto` 生成预览。当前学期可省略 `--semester`，CLI 会读取当前教学周并计算第 1 周周一。其他学期必须传入学期 ID，以及明确提供的第 1 周周一日期 `--semester-start YYYY-MM-DD`。`auto` 在 5 月 1 日至 10 月 1 日（含首尾）使用夏季作息，其他日期使用春、秋、冬季作息。内置作息自 2026-08-01 起生效，不要用于更早课程。用中文展示 `semester_start`、`first_date`、`last_date`、`season_plan`、`events`、警告和输出路径，再请用户确认。只有用户在当前对话中明确同意后，才用相同命令加 `--confirm`。预览不会写入文件；未知周次会省略并给出警告。
+- 只导出某一教学周时，增加 `--week <正整数>`。该条件只限制生成的事件，省略则导出整学期。确认前检查预览中的 `week` 和 `events`。
+- 考试安排（`考试安排查询`）：教务登录后运行 `jwxt exams [--semester <学年-学期>] [--term-category 期初|期中|期末]`。省略 `--semester` 时使用官方查询页选中的学期。读取 `items` 或 `exams` 中的 `campus`、`session`、`course_id`、`course_name`、`teacher`、`exam_time`、`room`、`seat_no`、`admission_no` 和 `remark`。当 `count` 为 0 时，官方页面没有记录，JSON 会带 `message`；应原样回答 `未查到数据`，不得编造考试时间、考场或座位。本命令只读取考试安排，绝不提交缓考、补考申请或其他业务表单。
+- 培养方案（`培养方案及完成情况`）：教务登录后运行 `jwxt program`，可选 `--keyword` 按课程或选课组名称、代码筛选。读取 `objectives` 或 `description` 获取培养目标与详细说明；读取 `groups[]`（`group_name`、`required_credits`、`earned_credits`、`courses`）并与官方 `table#mxh` 对齐。每门课程包含 `course_code`、`course_name`、`status`（完成情况，例如 `已修(优)` 或空值）、`course_prop`、`course_attr`、`credits`、`hours` 和 `term`。`items` 或 `program` 是带 `group_name` 的扁平课程列表。用中文总结未完成的分组或课程（`status` 为空或不以“已修”开头）及剩余学分。绝不提交表单。`jwxt pyfa` 是别名。
+- 学生评教：先运行 `jwxt evaluations` 获取当前批次和本次响应中的课程 ID。再运行 `jwxt evaluate --score <目标分>` 预览方案，不带 `--confirm` 绝不提交。教务要求各指标不能全部选择同一档；CLI 会解析每个单选项的标签与独立分值，在组合时排除所有指标全选同一档的方案，并选择最接近目标分的合法方案。同一总分存在多种选法时，不能因先遇到全同方案而丢掉合法的混合方案。确认前，用中文展示课程、教师、各指标选项和总分，并在当前对话中取得用户明确同意。可用 `--course <id>` 限定课程，支持重复传入或逗号分隔。
+- 只有显式传入 `--save-credentials yes` 或设置 `QFNU_JWXT_SAVE_CREDENTIALS=yes` 才保存凭据；也接受 `--save-credentials no`。默认路径为 `~/.local/state/easy-qfnu-skill/jwxt-credentials.json`，可用 `QFNU_JWXT_CREDENTIALS_PATH` 覆盖。
+- 凭据优先级为命令行参数、环境变量、已保存凭据。已保存凭据与会话文件相互独立。`jwxt logout` 默认保留凭据；需要删除时使用 `jwxt forget-credentials` 或 `jwxt logout --forget-credentials`。
+- `jwxt status` 报告会话过期时，绝不自动登录：运行 `jwxt captcha` 获取新图片，再用 `jwxt login --captcha` 提交本次识别结果。密码错误或账号在其他位置登录时应立即停止。
+- 验证码策略按优先级执行：
+  1. 默认由模型看图：运行 `jwxt captcha` 保存新 PNG 并建立登录会话，用模型视觉读取验证码，再运行 `jwxt login --captcha "<验证码>"`。识别错误或置信度低时，必须重新获取验证码，最多连续尝试 3 次。
+  2. 模型无法看图时，向用户展示同一张 PNG，由用户读出验证码，再用 `jwxt login --captcha "<用户读数>"` 提交。
+  `jwxt login` 始终要求 `--captcha`；省略时返回 `captcha is required`，不会发送请求。没有内置 OCR，也没有 `--ocr-url`。绝不编造或猜测验证码，也不输出密码。
+- 验证码错误只说明本次读数与图片不符，不代表账号或密码错误。每次重试都必须重新运行 `jwxt captcha` 获取新图片和会话。连续 3 次失败后停止并报告验证码登录失败。密码错误和账号在其他位置登录不属于验证码重试，应立即停止。
+- 图书馆座位：先运行 `library areas` 列出校区、楼层、区域，以及各区域的 `free_num` 和可预约日期 `dates`；再运行 `library seats --area <id> [--date <YYYY-MM-DD>] [--free-only]` 查询具体座位。无需登录，不带 Cookie 或 Token。`--segment` 可选，由 CLI 自动解析；`status_counts` 和 `free_num` 汇总区域状态。回答时给出区域名称、日期和数量，并明确说明这是实时快照且没有预约；绝不调用预约、取消、签到或签退接口，同时提醒用户“空闲”座位随时可能被他人占用。若区域在所查日期没有可预约场次，应直接报告不可用，不要静默改查其他区域。
 
-## Constraints
+## 约束
 
-- JWC is public and requires no login.
-- The freshman question bank is a public, read-only search API. Call only `GET https://freshman-exam.easy-qfnu.top/api/questions`; never upload answers or modify the bank.
-- The public cached pre-course catalog is 夫子校园’s read-only scheduled snapshot and requires no JWXT login. Use the CLI command only after the user agrees to this fallback; never request or expose an upstream API key; provide at least one non-empty condition and always say it is a 后台定时缓存 with delay, not live enrollment data.
-- Live `jwxt xk` catalog queries require a JWXT session. Probe `jwxt xk rounds` first; if a round is open, search immediately. They are more timely than the cached catalog. Default search scans all modules so you can tell the user which module contains the target course, even if the official webpage hides that module for the current grade. Read `located_modules` and state it in Chinese. Never enter a select/submit endpoint (`*Oper`, `kcid`, `jx0404id`). If there is no open round, or live search finds nothing / fails, ask whether to use the 夫子校园 cached catalog; do not auto-run `precourse search`.
-- Public course/teacher recommendation search is read-only and requires no JWXT login. Use the CLI command only; never send a teaching-system session with the query; never invent a review when the result is empty.
-- After JWXT login, operations are read-only by default. Refuse actual course selection, preselection, and all other business forms except the explicitly confirmed `jwxt evaluate` flow. Cached `precourse` queries, live `jwxt xk` queries, and recommendation search never authorize or perform selection.
-- Calendar export reads the schedule and writes a local file only after explicit confirmation of the preview. Never treat the preview as confirmation.
-- Library area and seat-status queries are read-only and need no login. Never attach a JWXT session, Cookie, account, or token to them, and never call the reservation, cancellation, check-in, or check-out endpoints. If the upstream starts requiring a token, report the upstream message instead of logging in.
-- Do not copy the legacy project's “先用 89 分清除系统限制” or similar restriction-bypass workflow. Submit each pending course at most once per command. Never automatically retry an evaluation POST; if the response is ambiguous, stop and tell the user to verify the official teaching-system page.
-- Network access is required. If DNS, proxy, or sandbox restrictions block `jwc.qfnu.edu.cn`, `zhjw.qfnu.edu.cn`, the public pre-course service, or the public recommendation query, request network access and retry once.
-- If JWXT says the account is logged in elsewhere, stop. Do not log in automatically again.
-- Preserve attachments as official download URLs. Do not fetch binaries unless the user asks to open a specific file.
+- 教务处公开内容无需登录。
+- 新生题库是公开只读搜索 API，只调用 `GET https://freshman-exam.easy-qfnu.top/api/questions`，不得上传答案或修改题库。
+- 夫子校园预选课目录是公开只读定时快照，无需教务登录。只有用户同意该降级方式后才能调用 CLI；不得请求或暴露上游 API Key；至少提供一个非空条件，并始终说明它是后台定时缓存、存在延迟，不是实时选课数据。
+- `jwxt xk` 实时目录查询需要教务会话。必须先探测 `jwxt xk rounds`；有开放轮次就立即搜索。它比缓存更及时。默认扫描全部模块，以便告知用户课程实际所在模块，即使官方网页因年级隐藏入口。读取并用中文说明 `located_modules`。绝不进入选课或提交接口（`*Oper`、`kcid`、`jx0404id`）。没有开放轮次、实时搜索无结果或失败时，询问是否使用夫子校园缓存，不得自动运行 `precourse search`。
+- 公开课程与教师推荐查询为只读，无需教务登录。只能调用 CLI；不得随查询发送教务会话；结果为空时不得编造评价。
+- 教务登录后默认只读。除经明确确认的 `jwxt evaluate` 流程外，拒绝实际选课、预选课及所有其他业务表单。`precourse` 缓存查询、`jwxt xk` 实时查询和推荐查询均不授权选课。
+- 日历导出只读取课表，并且只有在用户明确确认预览后才写入本地文件。预览本身不算确认。
+- 图书馆区域和座位状态查询为只读且无需登录。不得附加教务会话、Cookie、账号或 Token，也不得调用预约、取消、签到或签退接口。如果上游开始要求 Token，应报告上游信息，不要改用登录绕过。
+- 不要沿用旧项目的“先用 89 分清除系统限制”等绕过流程。每条命令对每门待评课程最多提交一次。评教 POST 结果不明确时绝不自动重试；停止并请用户到教务系统官方页面核对。
+- 需要网络访问。如果 DNS、代理或沙箱阻止访问 `jwc.qfnu.edu.cn`、`zhjw.qfnu.edu.cn`、公开预选课服务或公开推荐查询，应申请网络权限后重试一次。
+- 如果教务提示账号已在其他位置登录，立即停止，不要再次自动登录。
+- 附件保留官方下载 URL；除非用户明确要求打开某个文件，不要下载二进制内容。
 
-Read `references/jwc.md` only when adding a channel, debugging a parser miss, or confirming pagination. Read `references/jwxt.md` only when debugging login, the session file, grades, schedule, exam-arrangement parsing, training-program parsing, or recommendation submission. Read `references/freshman.md` only when the question-bank API contract is needed. Read `references/precourses.md` only when the public pre-course query contract or field mapping is needed. Read `references/recommendations.md` only when the public recommendation query contract is needed. Read `references/library.md` only when the library query contract, area ids, or seat status codes are needed.
+只有在新增通知频道、调试解析遗漏或确认分页时才读取 `references/jwc.md`；只有在调试登录、会话文件、成绩、课表、考试安排解析、培养方案解析或推荐提交时才读取 `references/jwxt.md`；只有需要题库 API 约定时才读取 `references/freshman.md`；只有需要公开预选课接口或字段映射时才读取 `references/precourses.md`；只有需要公开教师推荐接口约定时才读取 `references/recommendations.md`；只有需要图书馆座位接口、区域 ID 或座位状态码时才读取 `references/library.md`。
