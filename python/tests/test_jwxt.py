@@ -1291,3 +1291,88 @@ class JWXTStatusWeekTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+# ===== QFNU 强智课表：隐藏层（教师/精确节次）与同格多课拆分 =====
+
+QFNU_CELL_TABLE = """
+<table id="kbtable">
+<tr><th>节次</th><th>星期一</th><th>星期二</th></tr>
+<tr>
+  <td>第3~5节&nbsp;</td>
+  <td>
+    <div id="AA-1-1" class="kbcontent1">C语言程序设计<br/><font title='周次(节次)'>1-18(周)</font><br/><font title='教室'>数学楼506、508</font><br/>----------------------<br/>C语言程序设计<br/><font title='周次(节次)'>1-16(周)</font><br/><font title='教室'>数学楼101</font><br/></div>
+    <div id="AA-1-2" style="display: none;" class="kbcontent">C语言程序设计<br/><font title='老师'>陈仁栋</font><br/><font title='周次(节次)'>1-18(周)[05节]</font><br/><font title='教室'>数学楼506、508</font><br/>---------------------<br/>C语言程序设计<br/><font title='老师'>陈仁栋</font><br/><font title='周次(节次)'>1-16(周)[03-04节]</font><br/><font title='教室'>数学楼101</font><br/></div>
+  </td>
+  <td>&nbsp;</td>
+</tr>
+</table>
+"""
+
+
+class QFNUScheduleDetailTest(unittest.TestCase):
+    """一个格子里两门课必须拆成两条，且各自的教师/节次/教室不能串。"""
+
+    def test_splits_multi_course_cell(self):
+        _rows, items = parse_schedule(QFNU_CELL_TABLE)
+        self.assertEqual(len(items), 2)
+        first, second = items
+        self.assertEqual(first["course_name"], "C语言程序设计")
+        self.assertEqual(second["course_name"], "C语言程序设计")
+        # 第一条是 1-18 周、第 5 节、506/508
+        self.assertEqual(first["weeks"], list(range(1, 19)))
+        self.assertEqual(first["sections"], [5])
+        self.assertEqual(first["room"], "数学楼506、508")
+        # 第二条是 1-16 周、3-4 节、101
+        self.assertEqual(second["weeks"], list(range(1, 17)))
+        self.assertEqual(second["sections"], [3, 4])
+        self.assertEqual(second["room"], "数学楼101")
+        # 教师来自隐藏层
+        self.assertEqual(first["teacher"], "陈仁栋")
+        self.assertEqual(second["teacher"], "陈仁栋")
+
+    def test_period_has_no_html_entity(self):
+        self.assertNotIn("&nbsp;", parse_schedule(QFNU_CELL_TABLE)[1][0]["period"])
+        _rows, items = parse_schedule(QFNU_CELL_TABLE)
+        for item in items:
+            self.assertNotIn("&nbsp;", item["period"])
+            self.assertNotIn("\xa0", item["period"])
+        self.assertEqual(items[0]["period"], "第3~5节")
+
+    def test_plain_teacher_and_room(self):
+        from qfnu.jwxt_schedule import cell_courses
+
+        item, = cell_courses("大学英语<br>张三<br>教1-101", "周一", "第1节", (1, 1))
+        self.assertEqual((item["teacher"], item["room"]), ("张三", "教1-101"))
+
+    def test_visible_fields_and_legacy_text(self):
+        visible, hidden = QFNU_CELL_TABLE.split('id="AA-1-2"')
+        hidden = hidden.replace("<font title='教室'>数学楼506、508</font>", "", 1)
+        item = parse_schedule(visible + 'id="AA-1-2"' + hidden)[1][0]
+        self.assertEqual(item["room"], "数学楼506、508")
+        self.assertEqual(item["sections"], [5])
+        self.assertEqual(item["lines"], ["C语言程序设计", "1-18(周)", "数学楼506、508"])
+        self.assertEqual(item["text"], " ".join(item["lines"]))
+
+    def test_captcha_respects_explicit_path(self):
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from unittest.mock import Mock, patch
+        from qfnu.jwxt_auth import captcha
+
+        image = bytes.fromhex("ffd8ff")
+        client = Mock(session_path="session")
+        client.request.return_value = (200, "", image)
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "image.png"
+            with patch("qfnu.jwxt_auth.default_captcha_output", return_value=str(path)):
+                self.assertEqual(captcha(client, "")["captcha_image_path"], str(path.with_suffix(".jpg")))
+            result = captcha(client, str(path))
+            self.assertEqual(result["image_extension"], ".jpg")
+            self.assertEqual(result["captcha_image_path"], str(path))
+            self.assertEqual(path.read_bytes(), image)
+
+    def test_weeks_are_integers(self):
+        _rows, items = parse_schedule(QFNU_CELL_TABLE)
+        for item in items:
+            self.assertTrue(all(isinstance(week, int) for week in item["weeks"]))
