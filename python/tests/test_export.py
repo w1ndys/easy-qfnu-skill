@@ -117,6 +117,7 @@ class IcsExportTest(unittest.TestCase):
         from pathlib import Path
         from tempfile import TemporaryDirectory
         from unittest.mock import patch
+
         from qfnu.export import export_ics
 
         items = self._items() + [dict(self._items()[0], weeks=[])]
@@ -145,6 +146,7 @@ class IcsExportTest(unittest.TestCase):
         from pathlib import Path
         from tempfile import TemporaryDirectory
         from unittest.mock import patch
+
         from qfnu.export import export_ics
 
         with TemporaryDirectory() as directory, patch("qfnu.export.fetch_teaching_week", return_value=({"current": 3}, None)), patch("qfnu.export.campus_today", return_value=date(2027, 1, 3)), patch("qfnu.export.fetch_schedule", return_value={"ok": True, "items": self._items()}):
@@ -155,6 +157,7 @@ class IcsExportTest(unittest.TestCase):
 
     def test_unresolved_start_stops_before_fetch_or_write(self):
         from unittest.mock import patch
+
         from qfnu.export import export_ics
         from qfnu.jwxt_auth import WEEK_MANUAL_HINT
 
@@ -170,6 +173,7 @@ class IcsExportTest(unittest.TestCase):
         from pathlib import Path
         from tempfile import TemporaryDirectory
         from unittest.mock import patch
+
         from qfnu.export import export_ics
 
         item = dict(self._items()[0], day="周一", sections=[6], weeks=[1, 3])
@@ -211,6 +215,7 @@ class IcsExportTest(unittest.TestCase):
 
     def test_export_rejects_dates_before_schedule_took_effect(self):
         from unittest.mock import patch
+
         from qfnu.export import export_ics
 
         fetched = {"ok": True, "items": self._items(), "semester": "", "week": "", "url": ""}
@@ -224,6 +229,7 @@ class IcsExportTest(unittest.TestCase):
         from pathlib import Path
         from tempfile import TemporaryDirectory
         from unittest.mock import patch
+
         from qfnu.jwxt import run_jwxt
 
         fetched = {"ok": True, "items": self._items(), "semester": "", "week": "", "url": ""}
@@ -254,6 +260,7 @@ class IcsExportTest(unittest.TestCase):
         from pathlib import Path
         from tempfile import TemporaryDirectory
         from unittest.mock import patch
+
         from qfnu.export import export_ics
 
         items = [
@@ -284,6 +291,7 @@ class IcsExportTest(unittest.TestCase):
 
     def test_invalid_export_week_stops_before_fetch(self):
         from unittest.mock import patch
+
         from qfnu.export import export_ics
 
         with patch("qfnu.export.resolve_semester_start") as resolve, patch(

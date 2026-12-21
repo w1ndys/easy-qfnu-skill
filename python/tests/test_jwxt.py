@@ -1358,6 +1358,7 @@ class QFNUScheduleDetailTest(unittest.TestCase):
         from pathlib import Path
         from tempfile import TemporaryDirectory
         from unittest.mock import Mock, patch
+
         from qfnu.jwxt_auth import captcha
 
         image = bytes.fromhex("ffd8ff")

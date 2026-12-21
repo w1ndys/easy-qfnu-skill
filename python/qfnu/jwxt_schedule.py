@@ -237,7 +237,7 @@ def course_name_of(block_html, lines):
             continue
         if WEEK_FIELD_RE.search(text) or SECTION_FIELD_RE.search(text):
             continue
-        if text.startswith("(") or text.startswith("（"):
+        if text.startswith(("(", "（")):
             continue
         return text
     for text, _has_title in rows:
@@ -290,7 +290,7 @@ def course_from_segment(lines, hidden_fields, day, period, block_html=""):
                 continue
             if WEEK_FIELD_RE.search(line) or SECTION_FIELD_RE.search(line):
                 continue
-            if line.startswith("(") or line.startswith("（"):
+            if line.startswith(("(", "（")):
                 continue
             if teacher and line == teacher:
                 continue

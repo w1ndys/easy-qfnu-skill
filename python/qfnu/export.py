@@ -14,8 +14,8 @@ import json
 
 from .jwxt_auth import WEEK_MANUAL_HINT, fetch_teaching_week
 from .jwxt_schedule import schedule as fetch_schedule
-from .timeslots import SCHEDULE_EFFECTIVE_DATE, season_for_date, span_for_sections
 from .result import failure, success
+from .timeslots import SCHEDULE_EFFECTIVE_DATE, season_for_date, span_for_sections
 
 WEEKDAY_INDEX = {
     "周一": 1,

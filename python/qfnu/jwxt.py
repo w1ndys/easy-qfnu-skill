@@ -3,6 +3,7 @@
 import os
 import sys
 
+from .export import export_ics
 from .jwxt_auth import (
     captcha,
     clear_credentials_file,
@@ -12,7 +13,6 @@ from .jwxt_auth import (
     status,
 )
 from .jwxt_classroom import filter_free_rooms, query_empty_classrooms
-from .export import export_ics
 from .jwxt_client import JWXTClient, JWXTError, default_credentials_path
 from .jwxt_evaluation import evaluate, evaluations
 from .jwxt_exams import exams
